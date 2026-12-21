@@ -39,7 +39,7 @@ The app runs TigerVNC and noVNC on 127.0.0.1 and shows the desktop in a WebView.
 
 ## Known limitations
 - No GPU acceleration; video and games are slow.
-- No web browser included.
+- Firefox may be slow.
 - The local VNC server has no password, so other apps on the phone could connect to it.
 - Signed with a temporary debug key, so updates need a reinstall (app data is lost).
 - Not suitable for the Play Store (targets Android API 28).
