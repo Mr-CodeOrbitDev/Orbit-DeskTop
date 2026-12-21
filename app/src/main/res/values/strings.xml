@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Desktop 11</string>
+    <string name="splash_title">Desktop 11</string>
+    <string name="splash_subtitle">Cloud Desktop</string>
+    <string name="splash_loading">Starting your desktop…</string>
+</resources>
