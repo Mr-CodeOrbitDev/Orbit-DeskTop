@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -42,3 +44,11 @@ jobs:
         with:
           name: Desktop11-APK
           path: app/build/outputs/apk/release/*.apk
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/*.apk Desktop11.apk
+          gh release create "v3.0.${{ github.run_number }}" Desktop11.apk \
+            --title "Desktop 11 v3.0.${{ github.run_number }}" \
+            --notes "arm64 APK. Uninstall the old version before installing."
