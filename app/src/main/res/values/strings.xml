@@ -3,5 +3,27 @@
     <string name="app_name">Desktop 11</string>
     <string name="splash_title">Desktop 11</string>
     <string name="splash_subtitle">Cloud Desktop</string>
-    <string name="splash_loading">Starting your desktop…</string>
+
+    <string name="status_checking">Checking desktop…</string>
+    <string name="status_off">Desktop is OFF</string>
+    <string name="status_starting">Starting desktop… %1$d s</string>
+    <string name="status_on">Desktop is ON</string>
+    <string name="status_ready">Cloud desktop is ready</string>
+    <string name="status_stopping">Turning off desktop…</string>
+
+    <string name="btn_on">⏻  Turn ON Desktop</string>
+    <string name="btn_open">Open Desktop</string>
+    <string name="btn_off">⏻  Turn OFF Desktop</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_demo">Open Demo Desktop</string>
+
+    <string name="err_no_termux">Termux is not installed. Install Termux from F-Droid or GitHub, then run the setup script.</string>
+    <string name="err_permission">Permission denied. Go to Settings → Apps → Desktop 11 → Permissions and allow \"Run commands in Termux environment\".</string>
+    <string name="err_failed">Could not talk to Termux. Open Termux once and make sure the setup script has been run.</string>
+    <string name="err_timeout">The desktop did not start in time. Open Termux, check the setup script and try again.</string>
+
+    <string name="toast_unreachable">Desktop is not reachable.</string>
+    <string name="toast_exit">Press back again to exit</string>
+    <string name="toast_downloading">Downloading %1$s</string>
+    <string name="toast_download_failed">Download failed</string>
 </resources>
