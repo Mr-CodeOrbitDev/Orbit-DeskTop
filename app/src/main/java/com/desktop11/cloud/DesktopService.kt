@@ -13,7 +13,7 @@ import kotlin.concurrent.thread
 
 class DesktopService : Service() {
     companion object {
-        const val PAGE = "http://127.0.0.1:6080/vnc.html?autoconnect=true&resize=scale&quality=8&compression=0"
+        const val PAGE = "http://127.0.0.1:6080/pad.html"
         @Volatile var status = "Desktop is OFF"
         @Volatile var busy = false
         @Volatile var running = false
@@ -119,7 +119,7 @@ class DesktopService : Service() {
         val m = resources.displayMetrics
         val w = minOf(m.widthPixels, m.heightPixels)
         val h = maxOf(m.widthPixels, m.heightPixels)
-        val geometry = "720x" + (720 * h / w)
+        val geometry = "1080x675"
 
         val cmd = listOf(
             "$native/libproot.so", "-0", "--link2symlink", "--sysvipc", "--kill-on-exit",

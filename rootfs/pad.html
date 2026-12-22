@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:#0d1117;overflow:hidden;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+#wrap{position:relative;width:100%;aspect-ratio:16/10;flex:none;overflow:hidden}
+#screen{width:100%;height:100%}
+#cur{position:absolute;width:12px;height:18px;background:#fff;clip-path:polygon(0 0,100% 65%,55% 68%,30% 100%);filter:drop-shadow(0 0 1px #000);pointer-events:none}
+#pad{flex:1;min-height:90px;margin:6px;border-radius:12px;background:#1b222c;color:#667;display:grid;place-items:center;font-size:12px;touch-action:none}
+.row{display:flex;gap:4px;padding:2px 4px;flex:none}
+button{flex:1;height:40px;border:0;border-radius:6px;background:#2a3340;color:#fff;font-size:15px}
+button:active,button.on{background:#0a64d6}
+</style></head><body>
+<div id="wrap"><div id="screen"></div><div id="cur"></div></div>
+<div id="pad">Touchpad: drag to move, tap to click, two fingers to scroll</div>
+<div class="row"><button id="bl">Left click</button><button id="drag">Hold / drag</button><button id="br">Right click</button></div>
+<div id="kb"></div>
+<script type="module">
+import RFB from './core/rfb.js';
+const $=s=>document.querySelector(s);
+const rfb=new RFB($('#screen'),'ws://'+location.host+'/websockify');
+rfb.scaleViewport=true; rfb.qualityLevel=9; rfb.compressionLevel=0;
+rfb.addEventListener('disconnect',()=>setTimeout(()=>location.reload(),1500));
+let x=540,y=337,held=0;
+const send=m=>{try{RFB.messages.pointerEvent(rfb._sock,Math.round(x),Math.round(y),m)}catch(e){}};
+function draw(){const k=$('#wrap').clientWidth/1080;$('#cur').style.left=x*k+'px';$('#cur').style.top=y*k+'px'}
+const click=b=>{send(b);send(held)};
+$('#bl').onclick=()=>click(1); $('#br').onclick=()=>click(4);
+$('#drag').onclick=e=>{held=held?0:1;e.target.classList.toggle('on',!!held);send(held)};
+const pad=$('#pad');let last,moved,two,sy;
+pad.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];last=[t.clientX,t.clientY];if(e.touches.length==1){moved=0;two=false}else{two=true;sy=t.clientY}});
+pad.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0],dx=t.clientX-last[0],dy=t.clientY-last[1];last=[t.clientX,t.clientY];moved+=Math.abs(dx)+Math.abs(dy);
+ if(two){if(Math.abs(t.clientY-sy)>18){click(t.clientY<sy?16:8);sy=t.clientY}return}
+ x=Math.min(1079,Math.max(0,x+dx*3));y=Math.min(674,Math.max(0,y+dy*3));send(held);draw()});
+pad.addEventListener('touchend',e=>{e.preventDefault();if(!e.touches.length&&moved<8&&!two)click(1)});
+const K={Esc:0xff1b,Tab:0xff09,Ctrl:0xffe3,Alt:0xffe9,Win:0xffeb,Del:0xffff,'⌫':0xff08,Enter:0xff0d,'←':0xff51,'↑':0xff52,'↓':0xff54,'→':0xff53,Space:32};
+const mods=new Set();let shift=false,sym=false;
+const AZ=['Esc Tab Ctrl Alt Win Del','q w e r t y u i o p','a s d f g h j k l','Shift z x c v b n m ⌫','123 , Space . Enter','← ↑ ↓ →'];
+const NUM=['Esc Tab Ctrl Alt Win Del','1 2 3 4 5 6 7 8 9 0','! @ # $ % ^ & * ( )','- _ = + / \\ | ? ⌫','ABC ; : \' " [ ] { } Enter','← ↑ ↓ → < > ~ `'];
+function build(){const kb=$('#kb');kb.innerHTML='';
+ for(const line of sym?NUM:AZ){const r=document.createElement('div');r.className='row';
+  for(const k of line.split(' ')){const b=document.createElement('button');b.textContent=shift&&k.length==1?k.toUpperCase():k;
+   if(k=='Space')b.style.flex=4;
+   if((k=='Shift'&&shift)||mods.has(K[k]))b.className='on';
+   b.onclick=()=>press(k);r.appendChild(b)}
+  kb.appendChild(r)}}
+function press(k){
+ if(k=='Shift'){shift=!shift;return build()}
+ if(k=='123'||k=='ABC'){sym=!sym;return build()}
+ if(k=='Ctrl'||k=='Alt'){const s=K[k];mods.has(s)?mods.delete(s):mods.add(s);rfb.sendKey(s,null,mods.has(s));return build()}
+ const c=k.length==1&&shift?k.toUpperCase():k;
+ rfb.sendKey(K[k]??c.charCodeAt(0),null);
+ mods.forEach(s=>rfb.sendKey(s,null,false));mods.clear();shift=false;build()}
+build();draw();addEventListener('resize',draw);
+</script></body></html>
