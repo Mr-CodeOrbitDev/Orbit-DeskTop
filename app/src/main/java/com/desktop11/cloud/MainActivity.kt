@@ -39,9 +39,6 @@ class MainActivity : AppCompatActivity() {
             thread { DesktopService.killLinux() }
         }
         findViewById<Button>(R.id.btnOpen).setOnClickListener { show(DesktopService.PAGE) }
-        findViewById<Button>(R.id.btnDemo).setOnClickListener {
-            show("file:///android_asset/desktop11.html")
-        }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (web.visibility == View.VISIBLE) {

@@ -14,7 +14,7 @@ import kotlin.concurrent.thread
 class DesktopService : Service() {
     companion object {
         const val PAGE = "http://127.0.0.1:6080/pad.html"
-        @Volatile var status = "Desktop is OFF"
+        @Volatile var status = "Powered off"
         @Volatile var busy = false
         @Volatile var running = false
 
@@ -65,7 +65,7 @@ class DesktopService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, "d").setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Desktop 11 is running").setContentIntent(open).build()
+            .setContentTitle("Orbit 11 is running").setContentIntent(open).build()
     }
 
     private fun boot() {
@@ -89,7 +89,7 @@ class DesktopService : Service() {
             if (cancelled) return
             running = true
             busy = false
-            status = "Desktop is ON"
+            status = "Powered on"
             proc.waitFor()
             if (!cancelled) throw IOException("Desktop stopped unexpectedly")
         } catch (e: Exception) {
@@ -171,7 +171,7 @@ class DesktopService : Service() {
         cancelled = true
         killLinux()
         if (wake?.isHeld == true) wake?.release()
-        if (!status.startsWith("Error")) status = "Desktop is OFF"
+        if (!status.startsWith("Error")) status = "Powered off"
         super.onDestroy()
     }
 }
