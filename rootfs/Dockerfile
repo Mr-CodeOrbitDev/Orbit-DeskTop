@@ -20,3 +20,7 @@ COPY app-store.desktop /usr/share/applications/app-store.desktop
 RUN mkdir -p /root/Desktop && cd /root/Desktop && for a in app-store firefox-esr thunar xfce4-terminal thunderbird gimp geany org.xfce.mousepad org.xfce.ristretto galculator sol org.gnome.Mines xfce-settings-manager; do \
     f=/usr/share/applications/$a.desktop; if [ -f $f ]; then cp $f . && chmod +x $a.desktop; fi; done
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl git gh nodejs npm && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN npm install -g vercel && npm cache clean --force
+COPY workapps.sh /tmp/workapps.sh
+RUN bash /tmp/workapps.sh

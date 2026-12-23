@@ -72,7 +72,7 @@ class DesktopService : Service() {
         val log = File(filesDir, "desktop.log")
         try {
             val rootfs = File(filesDir, "rootfs")
-            val marker = File(filesDir, "installed-4")
+            val marker = File(filesDir, "installed-5")
             if (!marker.exists()) {
                 install(rootfs)
                 marker.writeText("ok")
