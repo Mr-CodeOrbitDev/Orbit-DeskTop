@@ -13,3 +13,9 @@ COPY wallpaper.jpg /usr/share/backgrounds/orbit.jpg
 COPY look/ /root/.config/
 RUN for a in 3:thunar 4:firefox-esr 5:xfce4-terminal; do d=/root/.config/xfce4/panel/launcher-${a%:*}; mkdir -p $d; cp /usr/share/applications/${a#*:}.desktop $d/; done
 COPY pad.html /usr/share/novnc/pad.html
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    synaptic gimp thunderbird geany galculator aisleriot gnome-mines && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/99proot
+COPY app-store.desktop /usr/share/applications/app-store.desktop
+RUN mkdir -p /root/Desktop && cd /root/Desktop && for a in app-store firefox-esr thunar xfce4-terminal thunderbird gimp geany org.xfce.mousepad org.xfce.ristretto galculator sol org.gnome.Mines xfce-settings-manager; do \
+    f=/usr/share/applications/$a.desktop; if [ -f $f ]; then cp $f . && chmod +x $a.desktop; fi; done

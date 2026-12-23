@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=App Store
+Comment=Search and install Linux apps
+Exec=synaptic
+Icon=synaptic
+Categories=System;
