@@ -113,6 +113,7 @@ class DesktopService : Service() {
         Os.symlink("$native/libtalloc.so", talloc.path)
         val tmp = File(filesDir, "proot-tmp").apply { mkdirs() }
         File(rootfs, "tmp").mkdirs()
+        Extras.install(this, rootfs)
         File(rootfs, "etc/resolv.conf").apply { delete(); writeText("nameserver 8.8.8.8\n") }
         File(rootfs, "etc/hosts").apply { delete(); writeText("127.0.0.1 localhost\n") }
 

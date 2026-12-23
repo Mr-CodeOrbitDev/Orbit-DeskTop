@@ -17,6 +17,12 @@ import android.widget.*
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.pm.ActivityInfo
+import android.webkit.JavascriptInterface
 import androidx.core.content.ContextCompat
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -40,6 +46,7 @@ class MainActivity : AppCompatActivity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.webViewClient = WebViewClient()
+        web.addJavascriptInterface(Clip(), "Android")
         makeBootScreen()
         requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE,
             Manifest.permission.READ_EXTERNAL_STORAGE), 1)
@@ -64,6 +71,7 @@ class MainActivity : AppCompatActivity() {
                 if (web.visibility == View.VISIBLE) {
                     web.loadUrl("about:blank")
                     web.visibility = View.GONE
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 } else moveTaskToBack(true)
             }
         })
@@ -98,7 +106,33 @@ class MainActivity : AppCompatActivity() {
         return Base64.encodeToString(key, Base64.NO_WRAP)
     }
 
+    /** Lets the desktop page use the phone's clipboard. */
+    inner class Clip {
+        private val board get() = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        @JavascriptInterface
+        fun read(): String = board.primaryClip?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: ""
+        @JavascriptInterface
+        fun write(text: String) = board.setPrimaryClip(ClipData.newPlainText("desktop", text))
+    }
+
     private fun signIn() {
+        val saved = getSharedPreferences("login", MODE_PRIVATE).getString("hash", null)
+        val ready = BiometricManager.from(this).canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
+        if (saved == null || !ready) return password()
+        val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = open()
+                override fun onAuthenticationError(code: Int, message: CharSequence) {
+                    if (code == BiometricPrompt.ERROR_NEGATIVE_BUTTON) password()
+                }
+            })
+        prompt.authenticate(BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Sign in").setNegativeButtonText("Use password")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK).build())
+    }
+
+    private fun password() {
         val prefs = getSharedPreferences("login", MODE_PRIVATE)
         val saved = prefs.getString("hash", null)
         val input = EditText(this).apply {
@@ -129,6 +163,7 @@ class MainActivity : AppCompatActivity() {
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
     private fun open() {
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
         web.visibility = View.VISIBLE
         web.loadUrl(DesktopService.PAGE)
     }
@@ -142,7 +177,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnOff).visibility = if (on || busy) View.VISIBLE else View.GONE
         boot.visibility = if (busy || shuttingDown) View.VISIBLE else View.GONE
         bootText.text = if (shuttingDown) "Shutting down…" else DesktopService.status
-        if (!on && web.visibility == View.VISIBLE) web.visibility = View.GONE
+        if (!on && web.visibility == View.VISIBLE) {
+            web.visibility = View.GONE
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
         if (on && !asked) {
             asked = true
             signIn()
