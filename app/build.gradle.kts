@@ -9,11 +9,18 @@ android {
         applicationId = "com.desktop11.cloud"
         minSdk = 26
         targetSdk = 28 // required so the bundled Linux programs can run
-        versionCode = 3
+        versionCode = 10 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0)
         versionName = "3.0.0"
         ndk { abiFilters += "arm64-v8a" }
     }
-    buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
+    val key = System.getenv("KEYSTORE_PASS")
+    if (!key.isNullOrEmpty()) signingConfigs.create("own") {
+        storeFile = rootProject.file("release.keystore")
+        storePassword = key
+        keyAlias = "orbit"
+        keyPassword = key
+    }
+    buildTypes { release { signingConfig = signingConfigs.getByName(if (key.isNullOrEmpty()) "debug" else "own") } }
     packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += "**/*.so" } }
     androidResources { noCompress += "bin" }
     lint { checkReleaseBuilds = false; abortOnError = false }

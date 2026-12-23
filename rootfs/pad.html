@@ -11,10 +11,15 @@ body{display:flex;flex-direction:column}
 .row{display:flex;gap:4px;padding:2px 4px;flex:none}
 button{flex:1;height:40px;border:0;border-radius:6px;background:#2a3340;color:#fff;font-size:15px}
 button:active,button.on{background:#0a64d6}
+body>canvas{display:none!important}
+#tools input{position:absolute;opacity:0;width:1px;height:1px}
+body.full{justify-content:center}
+body.full #pad,body.full #kb,body.full .mouse{display:none}
 </style></head><body>
 <div id="wrap"><div id="screen"></div><div id="cur"></div></div>
 <div id="pad">Touchpad: drag to move, tap to click, two fingers to scroll</div>
-<div class="row"><button id="bl">Left click</button><button id="drag">Hold / drag</button><button id="br">Right click</button></div>
+<div class="row" id="tools"><button id="full">Full screen</button><button id="ime">Phone keyboard</button><input id="txt" autocomplete="off" autocapitalize="off"></div>
+<div class="row mouse"><button id="bl">Left click</button><button id="drag">Hold / drag</button><button id="br">Right click</button></div>
 <div id="kb"></div>
 <script type="module">
 import RFB from './core/rfb.js';
@@ -52,5 +57,15 @@ function press(k){
  const c=k.length==1&&shift?k.toUpperCase():k;
  rfb.sendKey(K[k]??c.charCodeAt(0),null);
  mods.forEach(s=>rfb.sendKey(s,null,false));mods.clear();shift=false;build()}
+$('#full').onclick=e=>{const f=document.body.classList.toggle('full');e.target.textContent=f?'Show controls':'Full screen';dispatchEvent(new Event('resize'));draw()};
+const txt=$('#txt');let old=' ';
+const reset=()=>{txt.value=old=' '};
+$('#ime').onclick=()=>{reset();txt.focus()};
+txt.addEventListener('input',()=>{const a=[...old],b=[...txt.value];let i=0;while(i<a.length&&i<b.length&&a[i]==b[i])i++;
+ for(let n=a.length;n>i;n--)rfb.sendKey(0xff08,null);
+ for(const c of b.slice(i)){const u=c.codePointAt(0);rfb.sendKey(c=='\n'?0xff0d:u<256?u:0x1000000+u,null)}
+ old=txt.value;if(!old)reset()});
+txt.addEventListener('keydown',e=>{if(e.key=='Enter'){rfb.sendKey(0xff0d,null);reset()}});
+$('#wrap').addEventListener('touchstart',e=>{const r=$('#wrap').getBoundingClientRect(),k=1080/r.width;x=(e.touches[0].clientX-r.left)*k;y=(e.touches[0].clientY-r.top)*k;draw()},true);
 build();draw();addEventListener('resize',draw);
 </script></body></html>

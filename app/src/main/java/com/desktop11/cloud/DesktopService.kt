@@ -72,7 +72,7 @@ class DesktopService : Service() {
         val log = File(filesDir, "desktop.log")
         try {
             val rootfs = File(filesDir, "rootfs")
-            val marker = File(filesDir, "installed-3")
+            val marker = File(filesDir, "installed-4")
             if (!marker.exists()) {
                 install(rootfs)
                 marker.writeText("ok")
@@ -90,6 +90,7 @@ class DesktopService : Service() {
             running = true
             busy = false
             status = "Powered on"
+            thread { Audio.play { running && !cancelled } }
             proc.waitFor()
             if (!cancelled) throw IOException("Desktop stopped unexpectedly")
         } catch (e: Exception) {
@@ -121,10 +122,20 @@ class DesktopService : Service() {
         val h = maxOf(m.widthPixels, m.heightPixels)
         val geometry = "1080x675"
 
+        // kept outside the system, so reinstalling it does not erase them
+        val mine = File(filesDir, "myfiles").apply { mkdirs() }
+        File(rootfs, "root/MyFiles").mkdirs()
+        val extra = mutableListOf("-b", "${mine.path}:/root/MyFiles")
+        val phone = android.os.Environment.getExternalStorageDirectory()
+        if (phone.canRead()) {
+            File(rootfs, "root/Phone").mkdirs()
+            extra += listOf("-b", "${phone.path}:/root/Phone")
+        }
+
         val cmd = listOf(
             "$native/libproot.so", "-0", "--link2symlink", "--sysvipc", "--kill-on-exit",
             "-r", rootfs.path, "-b", "/dev", "-b", "/proc", "-b", "/sys",
-            "-b", "/dev/urandom:/dev/random", "-b", "${rootfs.path}/tmp:/dev/shm", "-w", "/root",
+            "-b", "/dev/urandom:/dev/random", "-b", "${rootfs.path}/tmp:/dev/shm", *extra.toTypedArray(), "-w", "/root",
             "/usr/bin/env", "-i", "HOME=/root", "USER=root", "LANG=C.UTF-8", "TERM=xterm",
             "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
             "GEOMETRY=$geometry", "/bin/bash", "/root/start.sh")
